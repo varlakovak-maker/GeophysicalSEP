@@ -5,8 +5,8 @@ namespace GeophysicalSEP.ViewModels
 {
     public class RelayCommand : ICommand
     {
-        private Action _execute;
-        private Func<bool> _canExecute;
+        private readonly Action _execute;
+        private readonly Func<bool> _canExecute;
 
         public RelayCommand(Action execute, Func<bool> canExecute = null)
         {
@@ -20,14 +20,8 @@ namespace GeophysicalSEP.ViewModels
             remove { CommandManager.RequerySuggested -= value; }
         }
 
-        public bool CanExecute(object parameter)
-        {
-            return _canExecute == null ? true : _canExecute();
-        }
+        public bool CanExecute(object parameter) => _canExecute == null || _canExecute();
 
-        public void Execute(object parameter)
-        {
-            _execute?.Invoke();
-        }
+        public void Execute(object parameter) => _execute?.Invoke();
     }
 }

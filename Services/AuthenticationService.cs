@@ -1,5 +1,4 @@
-﻿using System;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using GeophysicalSEP.Models;
 
@@ -20,10 +19,8 @@ namespace GeophysicalSEP.Services
             {
                 byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
                 StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < bytes.Length; i++)
-                {
-                    sb.Append(bytes[i].ToString("x2"));
-                }
+                foreach (byte b in bytes)
+                    sb.Append(b.ToString("x2"));
                 return sb.ToString();
             }
         }

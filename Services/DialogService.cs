@@ -21,8 +21,7 @@ namespace GeophysicalSEP.Services
 
         public bool ShowConfirm(string message, string title = "Подтверждение")
         {
-            MessageBoxResult result = MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question);
-            return result == MessageBoxResult.Yes;
+            return MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
         }
     }
 }

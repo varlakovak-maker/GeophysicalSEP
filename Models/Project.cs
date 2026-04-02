@@ -19,14 +19,6 @@ namespace GeophysicalSEP.Models
             Manager = "";
         }
 
-        public string DisplayName
-        {
-            get
-            {
-                string start = StartDate.HasValue ? StartDate.Value.ToString("dd.MM.yyyy") : "";
-                string end = EndDate.HasValue ? EndDate.Value.ToString("dd.MM.yyyy") : "";
-                return $"{Name} ({start}-{end})";
-            }
-        }
+        public string DisplayName => $"{Name} ({StartDate:dd.MM.yyyy}-{EndDate:dd.MM.yyyy})";
     }
 }

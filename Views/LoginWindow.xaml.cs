@@ -1,5 +1,4 @@
 ﻿using System.Windows;
-using GeophysicalSEP.Models;
 using GeophysicalSEP.Services;
 
 namespace GeophysicalSEP.Views
@@ -26,13 +25,13 @@ namespace GeophysicalSEP.Views
                 return;
             }
 
-            User user = _auth.Authenticate(username, password);
+            var user = _auth.Authenticate(username, password);
 
             if (user != null)
             {
-                MainWindow mainWindow = new MainWindow(user);
+                var mainWindow = new MainWindow(user);
                 mainWindow.Show();
-                this.Close();
+                Close();
             }
             else
             {
@@ -40,11 +39,6 @@ namespace GeophysicalSEP.Views
                                 MessageBoxButton.OK, MessageBoxImage.Error);
                 txtPassword.Password = "";
             }
-        }
-
-        private void btnCancel_Click(object sender, RoutedEventArgs e)
-        {
-            Application.Current.Shutdown();
         }
     }
 }

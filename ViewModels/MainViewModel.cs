@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using GeophysicalSEP.Models;
 using GeophysicalSEP.Services;
+using GeophysicalSEP.Views;
 
 namespace GeophysicalSEP.ViewModels
 {
@@ -23,6 +24,7 @@ namespace GeophysicalSEP.ViewModels
         private ObservableCollection<Measurement> _measurements;
         private Measurement _selectedMeasurement;
         private bool _isLoading;
+        private int _selectedTabIndex;
 
         public MainViewModel(User user)
         {
@@ -36,9 +38,15 @@ namespace GeophysicalSEP.ViewModels
             _pickets = new ObservableCollection<Picket>();
             _measurements = new ObservableCollection<Measurement>();
 
+            // Команды
             LoadProjectsCommand = new RelayCommand(LoadProjects);
+            ShowProjectDialogCommand = new RelayCommand(ShowProjectDialog);
+            EditProjectCommand = new RelayCommand(EditProject, () => SelectedProject != null);
             DeleteProjectCommand = new RelayCommand(DeleteProject, () => SelectedProject != null);
+            ShowMeasurementDialogCommand = new RelayCommand(ShowMeasurementDialog, () => SelectedPicket != null);
+            EditMeasurementCommand = new RelayCommand(EditMeasurement, () => SelectedMeasurement != null);
             DeleteMeasurementCommand = new RelayCommand(DeleteMeasurement, () => SelectedMeasurement != null);
+            ShowImportDialogCommand = new RelayCommand(ShowImportDialog);
             RefreshCommand = new RelayCommand(RefreshAll);
 
             LoadProjects();
@@ -46,13 +54,13 @@ namespace GeophysicalSEP.ViewModels
 
         public ObservableCollection<Project> Projects
         {
-            get { return _projects; }
-            set { SetProperty(ref _projects, value); }
+            get => _projects;
+            set => SetProperty(ref _projects, value);
         }
 
         public Project SelectedProject
         {
-            get { return _selectedProject; }
+            get => _selectedProject;
             set
             {
                 if (SetProperty(ref _selectedProject, value))
@@ -64,13 +72,13 @@ namespace GeophysicalSEP.ViewModels
 
         public ObservableCollection<Area> Areas
         {
-            get { return _areas; }
-            set { SetProperty(ref _areas, value); }
+            get => _areas;
+            set => SetProperty(ref _areas, value);
         }
 
         public Area SelectedArea
         {
-            get { return _selectedArea; }
+            get => _selectedArea;
             set
             {
                 if (SetProperty(ref _selectedArea, value))
@@ -82,13 +90,13 @@ namespace GeophysicalSEP.ViewModels
 
         public ObservableCollection<Profile> Profiles
         {
-            get { return _profiles; }
-            set { SetProperty(ref _profiles, value); }
+            get => _profiles;
+            set => SetProperty(ref _profiles, value);
         }
 
         public Profile SelectedProfile
         {
-            get { return _selectedProfile; }
+            get => _selectedProfile;
             set
             {
                 if (SetProperty(ref _selectedProfile, value))
@@ -100,13 +108,13 @@ namespace GeophysicalSEP.ViewModels
 
         public ObservableCollection<Picket> Pickets
         {
-            get { return _pickets; }
-            set { SetProperty(ref _pickets, value); }
+            get => _pickets;
+            set => SetProperty(ref _pickets, value);
         }
 
         public Picket SelectedPicket
         {
-            get { return _selectedPicket; }
+            get => _selectedPicket;
             set
             {
                 if (SetProperty(ref _selectedPicket, value))
@@ -118,31 +126,41 @@ namespace GeophysicalSEP.ViewModels
 
         public ObservableCollection<Measurement> Measurements
         {
-            get { return _measurements; }
-            set { SetProperty(ref _measurements, value); }
+            get => _measurements;
+            set => SetProperty(ref _measurements, value);
         }
 
         public Measurement SelectedMeasurement
         {
-            get { return _selectedMeasurement; }
-            set { SetProperty(ref _selectedMeasurement, value); }
+            get => _selectedMeasurement;
+            set => SetProperty(ref _selectedMeasurement, value);
         }
 
         public bool IsLoading
         {
-            get { return _isLoading; }
-            set { SetProperty(ref _isLoading, value); }
+            get => _isLoading;
+            set => SetProperty(ref _isLoading, value);
         }
 
-        public string UserInfo
+        public int SelectedTabIndex
         {
-            get { return $"{_currentUser.Username} ({_currentUser.Role})"; }
+            get => _selectedTabIndex;
+            set => SetProperty(ref _selectedTabIndex, value);
         }
 
-        public ICommand LoadProjectsCommand { get; private set; }
-        public ICommand DeleteProjectCommand { get; private set; }
-        public ICommand DeleteMeasurementCommand { get; private set; }
-        public ICommand RefreshCommand { get; private set; }
+        public string UserInfo => $"{_currentUser.Username} ({_currentUser.Role})";
+        public string SelectedProjectName => SelectedProject?.Name ?? "";
+
+        // Команды
+        public ICommand LoadProjectsCommand { get; }
+        public ICommand ShowProjectDialogCommand { get; }
+        public ICommand EditProjectCommand { get; }
+        public ICommand DeleteProjectCommand { get; }
+        public ICommand ShowMeasurementDialogCommand { get; }
+        public ICommand EditMeasurementCommand { get; }
+        public ICommand DeleteMeasurementCommand { get; }
+        public ICommand ShowImportDialogCommand { get; }
+        public ICommand RefreshCommand { get; }
 
         private void LoadProjects()
         {
@@ -151,10 +169,7 @@ namespace GeophysicalSEP.ViewModels
                 IsLoading = true;
                 Projects.Clear();
                 var list = _db.GetProjects();
-                foreach (var p in list)
-                {
-                    Projects.Add(p);
-                }
+                foreach (var p in list) Projects.Add(p);
             }
             catch (Exception ex)
             {
@@ -169,15 +184,11 @@ namespace GeophysicalSEP.ViewModels
         private void LoadAreas()
         {
             if (SelectedProject == null) return;
-
             try
             {
                 Areas.Clear();
                 var list = _db.GetAreas(SelectedProject.ProjectId);
-                foreach (var a in list)
-                {
-                    Areas.Add(a);
-                }
+                foreach (var a in list) Areas.Add(a);
             }
             catch (Exception ex)
             {
@@ -188,15 +199,11 @@ namespace GeophysicalSEP.ViewModels
         private void LoadProfiles()
         {
             if (SelectedArea == null) return;
-
             try
             {
                 Profiles.Clear();
                 var list = _db.GetProfiles(SelectedArea.AreaId);
-                foreach (var p in list)
-                {
-                    Profiles.Add(p);
-                }
+                foreach (var p in list) Profiles.Add(p);
             }
             catch (Exception ex)
             {
@@ -207,15 +214,11 @@ namespace GeophysicalSEP.ViewModels
         private void LoadPickets()
         {
             if (SelectedProfile == null) return;
-
             try
             {
                 Pickets.Clear();
                 var list = _db.GetPickets(SelectedProfile.ProfileId);
-                foreach (var p in list)
-                {
-                    Pickets.Add(p);
-                }
+                foreach (var p in list) Pickets.Add(p);
             }
             catch (Exception ex)
             {
@@ -226,15 +229,11 @@ namespace GeophysicalSEP.ViewModels
         private void LoadMeasurements()
         {
             if (SelectedPicket == null) return;
-
             try
             {
                 Measurements.Clear();
                 var list = _db.GetMeasurements(SelectedPicket.PicketId);
-                foreach (var m in list)
-                {
-                    Measurements.Add(m);
-                }
+                foreach (var m in list) Measurements.Add(m);
             }
             catch (Exception ex)
             {
@@ -242,10 +241,22 @@ namespace GeophysicalSEP.ViewModels
             }
         }
 
+        private void ShowProjectDialog()
+        {
+            var dialog = new ProjectDialog(_db);
+            if (dialog.ShowDialog() == true) LoadProjects();
+        }
+
+        private void EditProject()
+        {
+            if (SelectedProject == null) return;
+            var dialog = new ProjectDialog(_db, SelectedProject);
+            if (dialog.ShowDialog() == true) LoadProjects();
+        }
+
         private void DeleteProject()
         {
             if (SelectedProject == null) return;
-
             if (_dialog.ShowConfirm($"Удалить проект '{SelectedProject.Name}'?"))
             {
                 try
@@ -258,17 +269,27 @@ namespace GeophysicalSEP.ViewModels
                     Measurements.Clear();
                     _dialog.ShowInfo("Проект удален");
                 }
-                catch (Exception ex)
-                {
-                    _dialog.ShowError("Ошибка удаления: " + ex.Message);
-                }
+                catch (Exception ex) { _dialog.ShowError("Ошибка: " + ex.Message); }
             }
+        }
+
+        private void ShowMeasurementDialog()
+        {
+            if (SelectedPicket == null) return;
+            var dialog = new MeasurementDialog(_db, SelectedPicket.PicketId);
+            if (dialog.ShowDialog() == true) LoadMeasurements();
+        }
+
+        private void EditMeasurement()
+        {
+            if (SelectedMeasurement == null) return;
+            var dialog = new MeasurementDialog(_db, SelectedMeasurement);
+            if (dialog.ShowDialog() == true) LoadMeasurements();
         }
 
         private void DeleteMeasurement()
         {
             if (SelectedMeasurement == null) return;
-
             if (_dialog.ShowConfirm($"Удалить измерение от {SelectedMeasurement.TimeString}?"))
             {
                 try
@@ -277,11 +298,14 @@ namespace GeophysicalSEP.ViewModels
                     LoadMeasurements();
                     _dialog.ShowInfo("Измерение удалено");
                 }
-                catch (Exception ex)
-                {
-                    _dialog.ShowError("Ошибка удаления: " + ex.Message);
-                }
+                catch (Exception ex) { _dialog.ShowError("Ошибка: " + ex.Message); }
             }
+        }
+
+        private void ShowImportDialog()
+        {
+            var dialog = new ImportDialog(_db);
+            dialog.ShowDialog();
         }
 
         private void RefreshAll()

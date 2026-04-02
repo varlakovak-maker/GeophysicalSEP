@@ -6,15 +6,28 @@ namespace GeophysicalSEP
 {
     public partial class MainWindow : Window
     {
+        private MainViewModel _viewModel;
+
         public MainWindow(User user)
         {
             InitializeComponent();
-            DataContext = new MainViewModel(user);
+            _viewModel = new MainViewModel(user);
+            DataContext = _viewModel;
         }
 
         private void Exit_Click(object sender, RoutedEventArgs e)
         {
             Application.Current.Shutdown();
+        }
+
+        private void ShowGraph_Click(object sender, RoutedEventArgs e)
+        {
+            _viewModel.SelectedTabIndex = 2;
+        }
+
+        private void ShowPseudosection_Click(object sender, RoutedEventArgs e)
+        {
+            _viewModel.SelectedTabIndex = 2;
         }
 
         private void About_Click(object sender, RoutedEventArgs e)
